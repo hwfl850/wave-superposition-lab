@@ -1,0 +1,623 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Wave Superposition Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-scientific: a lab instrument for studying waves
+   IDEA an optics bench: each tab is one apparatus, sliders are its knobs, the ruled readout list is the lab notebook
+   PICTURE the live wave plot, ripple tank or fringe pattern drawn large on canvas, redrawn as every control moves
+   COLOUR white paper ground, near-black ink, wave blue #1d5fd1, vermilion #e2462b, green #12865a, magenta probe; tank in water blues
+   TYPE IBM Plex Sans 600 display + IBM Plex Sans text, Plex Mono for live figures
+   LAYOUT laptop: canvas column left, control rack 360px right; phone: title, canvas, readouts, controls stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1215);
+--ink:light-dark(#111418,#e9edf1);
+--mute:light-dark(#5a6370,#9ba5b1);
+--line:light-dark(#dde2e8,#2a3139);
+--soft:light-dark(#f2f4f7,#161a1f);
+--w1:light-dark(#1d5fd1,#6c9dff);
+--w2:light-dark(#e2462b,#ff7b5e);
+--w3:light-dark(#12865a,#40cf8f);
+--acc:light-dark(#c2185b,#ff62a5)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+header{padding-top:28px}
+h1{font-size:clamp(32px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:600}
+h2{font-size:clamp(24px,2.6vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 18px;font-weight:600}
+h3{font-size:17px;margin:0 0 6px;font-weight:600}
+.lede{max-width:72ch;color:var(--mute);margin:0 0 18px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs button{border:0;background:none;font-size:15px;font-weight:500;color:var(--mute);padding:12px 14px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;min-height:46px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.mod{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;padding-block:22px 44px}
+.stage{display:flex;flex-direction:column;gap:12px}
+.rack{display:flex;flex-direction:column;gap:12px}
+.fig{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.h-main{height:clamp(270px,44vh,420px)}
+.h-scope{height:170px}
+.h-tank{height:clamp(280px,54vh,540px);background:#04203f}
+.h-tank canvas{touch-action:none}
+.h-strip{height:100px;background:#07080a}
+.h-g3{height:clamp(260px,40vh,360px)}
+.h-g4{height:clamp(280px,44vh,400px)}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--bg)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.card h3{margin:0}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
+.sl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:8px;margin-top:8px}
+.sl label{font-size:14px}
+.sl output{justify-self:end;font:500 14px "IBM Plex Mono",ui-monospace,monospace;white-space:nowrap}
+.sl input{grid-column:1/-1;width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;height:28px;background:transparent;margin:0;--c:var(--ink);cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--c);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--c);margin-top:-7px}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--c);border:2px solid var(--bg)}
+input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+input[type=range]:disabled{opacity:.35;cursor:not-allowed}
+.ck{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:32px}
+.ck input{width:17px;height:17px;accent-color:var(--ink);margin:0}
+.sw{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{min-height:34px;padding:0 11px;border:0;border-left:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.seg button:first-child{border-left:0}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:500;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip:active{background:var(--soft)}
+.btn{min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.mini{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.mini input{width:110px}
+.mini output{font:500 14px "IBM Plex Mono",monospace;min-width:4ch}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-left:auto}
+.leg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.leg i{display:inline-block;width:18px;height:0;border-top:3px solid var(--k,currentColor)}
+.leg i.dash{border-top:2px dashed var(--k,currentColor)}
+.info{margin:8px 0 0;font:13px/1.45 "IBM Plex Mono",monospace;color:var(--mute)}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.read{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));column-gap:22px;margin:0;border-bottom:1px solid var(--line)}
+.read>div{border-top:1px solid var(--line);padding:7px 0 8px}
+.read dt{font-size:13px;color:var(--mute)}
+.read dd{margin:0;font:500 15px/1.35 "IBM Plex Mono",monospace;overflow-wrap:anywhere}
+.result{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:16px 28px;align-items:start}
+.big{font:600 clamp(34px,5vw,54px)/1.05 "IBM Plex Sans",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.rk{font-size:14px;color:var(--mute)}
+.verdict{font-size:15px;margin-top:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:right;padding:6px 8px;border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);font:14px "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+details{font-size:14px}
+summary{cursor:pointer;color:var(--mute);min-height:32px;display:flex;align-items:center}
+textarea{width:100%;min-height:150px;font:13px/1.4 "IBM Plex Mono",monospace;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--soft);resize:vertical}
+.theory{background:var(--soft);padding-block:clamp(32px,4vw,56px);border-top:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.cards .card p{margin:0;font-size:15px}
+.eq{font:15px/1.5 "IBM Plex Mono",monospace;background:var(--soft);border-radius:6px;padding:8px 10px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+.note{font-size:14px;color:var(--mute);margin:22px 0 0;max-width:80ch}
+@media(max-width:900px){.mod{grid-template-columns:minmax(0,1fr)}.leg{margin-left:0}}
+@media(max-width:600px){.result{grid-template-columns:minmax(0,1fr)}td,th{padding:6px 4px;font-size:13px}.h-scope{height:150px}}
+</style>
+
+<header class="band">
+ <div class="wrap">
+  <h1>Wave superposition lab</h1>
+  <p class="lede">Four linked models for an investigation into wavelength and interference: travelling and standing waves, a two-source ripple tank, slit interference with its diffraction envelope, and a virtual experiment that extracts λ from fringe spacing with a full uncertainty analysis.</p>
+  <nav class="tabs" role="tablist" aria-label="Simulations">
+   <button role="tab" data-tab="superposition" aria-selected="true">1D superposition</button>
+   <button role="tab" data-tab="ripple-tank" aria-selected="false">Two-source ripple tank</button>
+   <button role="tab" data-tab="double-slit" aria-selected="false">Slits and diffraction</button>
+   <button role="tab" data-tab="experiment" aria-selected="false">Virtual experiment: find λ</button>
+  </nav>
+ </div>
+</header>
+
+<main class="band"><div class="wrap">
+
+ <section class="mod" id="p-superposition" role="tabpanel" aria-label="1D superposition">
+  <div class="stage">
+   <div class="fig h-main" id="f1"><canvas aria-label="Displacement against position for each wave and the resultant"></canvas></div>
+   <div class="bar">
+    <button class="btn pri" id="m1play" type="button">Pause</button>
+    <button class="btn" id="m1step" type="button">Step 0.05 s</button>
+    <button class="btn" id="m1reset" type="button">t = 0</button>
+    <label class="mini" for="m1spd">Speed <input type="range" id="m1spd" min="0.1" max="2" step="0.05"><output id="m1spd-o"></output></label>
+    <div class="leg"><span><i style="--k:var(--w1)"></i>Wave 1</span><span><i style="--k:var(--w2)"></i>Wave 2</span><span><i style="--k:var(--w3)"></i>Wave 3</span><span><i style="--k:var(--ink)"></i>Resultant</span><span><i class="dash" style="--k:var(--mute)"></i>Envelope</span></div>
+   </div>
+   <div class="fig h-scope" id="f1b"><canvas aria-label="Displacement against time at probe point P"></canvas></div>
+   <p class="hint">Drag across the top plot to move probe P; the lower trace is what a sensor at P would record.</p>
+   <dl class="read" id="m1read"></dl>
+  </div>
+  <aside class="rack">
+   <div class="chips" id="m1pre"></div>
+   <div id="m1cards" class="rack"></div>
+   <div class="card">
+    <h3>Medium</h3>
+    <label class="ck"><input type="checkbox" id="m1lock">Same medium: speed fixed, f = v / λ</label>
+    <div class="sl"><label for="m1v">Wave speed v</label><output id="m1v-o"></output><input type="range" id="m1v" min="0.5" max="5" step="0.1"></div>
+    <label class="ck"><input type="checkbox" id="m1comp">Show component waves</label>
+   </div>
+  </aside>
+ </section>
+
+ <section class="mod" id="p-ripple-tank" role="tabpanel" aria-label="Two-source ripple tank" hidden>
+  <div class="stage">
+   <div class="fig h-tank" id="f2"><canvas aria-label="Ripple tank wave field from two point sources"></canvas></div>
+   <div class="bar">
+    <button class="btn pri" id="m2play" type="button">Pause</button>
+    <div class="seg" id="m2mode" role="group" aria-label="Display mode"><button type="button" data-v="inst">Displacement</button><button type="button" data-v="int">Intensity</button></div>
+    <div class="leg"><span><i style="--k:#9fb6cc"></i>Antinodal line (order m)</span><span><i class="dash" style="--k:var(--acc)"></i>Nodal line</span><span><i style="--k:var(--acc);border-top-width:6px;width:6px;border-radius:3px"></i>Probe P</span></div>
+   </div>
+   <p class="hint">Drag in the tank to move P. The strip on the right edge is the intensity profile a detector would read along that edge. Intensity mode uses a square-root brightness scale.</p>
+   <dl class="read" id="m2read"></dl>
+  </div>
+  <aside class="rack">
+   <div class="chips" id="m2pre"></div>
+   <div class="card">
+    <h3>Sources</h3>
+    <div class="g2">
+     <div class="sl"><label for="m2lam">Wavelength</label><output id="m2lam-o"></output><input type="range" id="m2lam" min="0.8" max="6" step="0.05" style="--c:var(--w1)"></div>
+     <div class="sl"><label for="m2d">Separation d</label><output id="m2d-o"></output><input type="range" id="m2d" min="0" max="24" step="0.1"></div>
+     <div class="sl"><label for="m2phi">Phase lead S₂</label><output id="m2phi-o"></output><input type="range" id="m2phi" min="0" max="2" step="0.05" style="--c:var(--w2)"></div>
+     <div class="sl"><label for="m2f">Frequency</label><output id="m2f-o"></output><input type="range" id="m2f" min="0.2" max="3" step="0.05"></div>
+    </div>
+   </div>
+   <div class="card">
+    <h3>Display</h3>
+    <label class="ck"><input type="checkbox" id="m2lines">Nodal and antinodal lines</label><br>
+    <label class="ck"><input type="checkbox" id="m2fall">Amplitude falls as 1/√r</label><br>
+    <label class="ck"><input type="checkbox" id="m2two">Second source S₂</label>
+   </div>
+  </aside>
+ </section>
+
+ <section class="mod" id="p-double-slit" role="tabpanel" aria-label="Slits and diffraction" hidden>
+  <div class="stage">
+   <div class="fig h-strip" id="f3a"><canvas aria-label="Fringe pattern as seen on the screen"></canvas></div>
+   <div class="fig h-g3" id="f3b"><canvas aria-label="Relative intensity against position on the screen"></canvas></div>
+   <p class="hint" id="m3hover" aria-live="polite">Move over the graph to read position, angle, path difference and intensity.</p>
+   <dl class="read" id="m3read"></dl>
+  </div>
+  <aside class="rack">
+   <div class="chips" id="m3pre"></div>
+   <div class="card">
+    <div class="card-h"><h3>Light</h3><label class="ck"><input type="checkbox" id="m3white">White light</label></div>
+    <div class="sl"><label for="m3lam">Wavelength λ</label><output id="m3lam-o"></output><input type="range" id="m3lam" min="380" max="750" step="0.1" style="--c:var(--acc)"></div>
+   </div>
+   <div class="card">
+    <h3>Slits and screen</h3>
+    <div class="g2">
+     <div class="sl"><label for="m3N">Slits N</label><output id="m3N-o"></output><input type="range" id="m3N" min="1" max="20" step="1"></div>
+     <div class="sl"><label for="m3D">Distance D</label><output id="m3D-o"></output><input type="range" id="m3D" min="0.2" max="5" step="0.01"></div>
+     <div class="sl"><label for="m3d">Spacing d</label><output id="m3d-o"></output><input type="range" id="m3d" min="0" max="3" step="any"></div>
+     <div class="sl"><label for="m3a">Width a</label><output id="m3a-o"></output><input type="range" id="m3a" min="-0.3" max="2.7" step="any"></div>
+    </div>
+    <div class="sl"><label for="m3Y">Screen shown (±)</label><output id="m3Y-o"></output><input type="range" id="m3Y" min="0" max="3" step="any"></div>
+    <label class="ck"><input type="checkbox" id="m3env">Show single-slit envelope</label>
+   </div>
+  </aside>
+ </section>
+
+ <section class="mod" id="p-experiment" role="tabpanel" aria-label="Virtual experiment" hidden>
+  <div class="stage">
+   <div class="fig h-g4" id="f4"><canvas aria-label="Fringe spacing against slit-to-screen distance with error bars and gradient lines"></canvas></div>
+   <div class="result">
+    <div><div class="rk">Measured wavelength</div><div class="big" id="m4lam">—</div><div class="verdict" id="m4ver"></div></div>
+    <dl class="read" id="m4read"></dl>
+   </div>
+   <div class="scroll"><table>
+    <thead><tr><th>D / m<br><span id="m4hD"></span></th><th id="m4hn">Readings / mm</th><th>Mean / mm</th><th>s / mm</th><th>Δs / mm</th></tr></thead>
+    <tbody id="m4tb"></tbody>
+   </table></div>
+  </div>
+  <aside class="rack">
+   <div class="card">
+    <h3>Light source</h3>
+    <div class="seg" id="m4laser" role="group" aria-label="Laser" style="flex-wrap:wrap"><button type="button" data-v="hene">632.8 nm</button><button type="button" data-v="green">532 nm</button><button type="button" data-v="violet">405 nm</button><button type="button" data-v="unknown">Unknown</button></div>
+    <div class="bar" style="margin-top:10px"><button class="btn" id="m4reveal" type="button">Reveal true λ</button><button class="btn" id="m4new" type="button">New unknown</button></div>
+   </div>
+   <div class="card">
+    <h3>Apparatus</h3>
+    <div class="g2">
+     <div class="sl"><label for="m4d">Slit spacing d</label><output id="m4d-o"></output><input type="range" id="m4d" min="0.05" max="1" step="0.005"></div>
+     <div class="sl"><label for="m4dd">Δd</label><output id="m4dd-o"></output><input type="range" id="m4dd" min="0.001" max="0.02" step="0.001"></div>
+     <div class="sl"><label for="m4Dmin">D from</label><output id="m4Dmin-o"></output><input type="range" id="m4Dmin" min="0.5" max="2" step="0.05"></div>
+     <div class="sl"><label for="m4Dmax">D to</label><output id="m4Dmax-o"></output><input type="range" id="m4Dmax" min="1.5" max="5" step="0.05"></div>
+     <div class="sl"><label for="m4pts">D values</label><output id="m4pts-o"></output><input type="range" id="m4pts" min="4" max="12" step="1"></div>
+     <div class="sl"><label for="m4dD">ΔD</label><output id="m4dD-o"></output><input type="range" id="m4dD" min="0.001" max="0.02" step="0.001"></div>
+    </div>
+   </div>
+   <div class="card">
+    <h3>Measurement</h3>
+    <div class="g2">
+     <div class="sl"><label for="m4n">Spacings counted</label><output id="m4n-o"></output><input type="range" id="m4n" min="1" max="20" step="1"></div>
+     <div class="sl"><label for="m4sig">Reading scatter σ</label><output id="m4sig-o"></output><input type="range" id="m4sig" min="0" max="5" step="0.1"></div>
+    </div>
+    <div class="sl"><label for="m4off">Systematic error in D</label><output id="m4off-o"></output><input type="range" id="m4off" min="-10" max="10" step="0.5" style="--c:var(--acc)"></div>
+    <p class="info">Three trials per D, ruler read to the nearest mm at each end (±1 mm on the span). Δ of the mean is half the range, never below ±1 mm.</p>
+    <div class="bar" style="margin-top:10px"><button class="btn pri" id="m4run" type="button">Run new trials</button><button class="btn" id="m4copy" type="button">Copy table as CSV</button></div>
+    <p class="hint" id="m4st" aria-live="polite" style="margin-top:6px"></p>
+    <details id="m4det"><summary>CSV text</summary><textarea id="m4csv" readonly aria-label="CSV data"></textarea></details>
+   </div>
+  </aside>
+ </section>
+
+</div></main>
+
+<section class="band theory">
+ <div class="wrap">
+  <h2>The physics each model runs on</h2>
+  <div class="cards">
+   <div class="card"><h3>Principle of superposition</h3><p>Where waves overlap, the resultant displacement is the sum of the individual displacements. It holds in linear media, so waves pass through each other unchanged.</p><div class="eq">y(x,t) = Σ Aᵢ sin(2π(x/λᵢ − fᵢt) + φᵢ)</div></div>
+   <div class="card"><h3>Two-source interference</h3><p>Coherent sources in phase: constructive where the path difference is nλ, destructive where it is (n + ½)λ. A source phase lead Δφ shifts every line by Δφ/2π wavelengths.</p><div class="eq">δ = 2π(r₂ − r₁)/λ + Δφ,  I ∝ cos²(δ/2)</div></div>
+   <div class="card"><h3>Standing waves</h3><p>Two identical waves travelling in opposite directions. Nodes sit λ/2 apart and do not move; no energy is carried along the medium.</p><div class="eq">y = 2A sin(kx) cos(ωt),  k = 2π/λ</div></div>
+   <div class="card"><h3>Beats and wave groups</h3><p>Two waves of slightly different frequency produce a loud–soft envelope. The envelope travels at the group velocity.</p><div class="eq">f_beat = |f₁ − f₂|,  v_g = Δω/Δk</div></div>
+   <div class="card"><h3>Young's double slit</h3><p>Bright fringes where d sinθ = nλ. For D ≫ d the fringes are evenly spaced; the slits tab shows how large the small-angle error becomes.</p><div class="eq">s = λD/d   (exact: y = D tan(sin⁻¹(nλ/d)))</div></div>
+   <div class="card"><h3>Diffraction envelope and N slits</h3><p>Finite slit width a modulates the pattern. Orders where nd/a is a whole number are missing. More slits give sharper maxima with N − 2 weak maxima between them.</p><div class="eq">I = I₀(sinβ/β)²(sinNα/(N sinα))²<br>α = πd sinθ/λ,  β = πa sinθ/λ</div></div>
+   <div class="card"><h3>λ from a straight-line graph</h3><p>Plot s against D. The gradient is λ/d, so λ = d × gradient. Gradient uncertainty comes from the steepest and shallowest lines through the error bars; a non-zero intercept signals a systematic error in D.</p><div class="eq">Δλ/λ = Δm/m + Δd/d</div></div>
+   <div class="card"><h3>Model assumptions</h3><p>Far-field (Fraunhofer) diffraction; identical slits; perfectly coherent monochromatic light unless white light is chosen; point sources in the tank with no reflections from the walls; an ideal, non-dispersive string unless the speed lock is off.</p></div>
+  </div>
+  <p class="note">All values in the virtual experiment are generated by the model with seeded random scatter. If you use them in written work, label them as simulated data and state the model's assumptions.</p>
+ </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const TAU=Math.PI*2,PI=Math.PI;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const f2=(v,d=2)=>Number.isFinite(v)?v.toFixed(d).replace('-','−'):'—';
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+/* ---------- colours resolved from CSS for canvas ---------- */
+const C={};const KEYS=['bg','ink','mute','line','soft','w1','w2','w3','acc'];
+const cprobe=document.createElement('span');cprobe.style.cssText='position:absolute;visibility:hidden;pointer-events:none';document.body.appendChild(cprobe);
+
+/* ---------- canvas helpers ---------- */
+function surface(id,onfit){const fig=$(id),c=fig.querySelector('canvas'),ctx=c.getContext('2d'),s={fig,c,ctx,W:0,H:0,dpr:1};
+ const fit=()=>{const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;const d=Math.min(devicePixelRatio||1,2);c.width=Math.round(W*d);c.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);s.W=W;s.H=H;s.dpr=d;onfit&&onfit()};
+ s.ro=new ResizeObserver(fit);s.ro.observe(fig);return s}
+function ticks(lo,hi,n){const st0=(hi-lo)/Math.max(1,n),p=10**Math.floor(Math.log10(st0)),e=st0/p,step=(e<1.5?1:e<3?2:e<7?5:10)*p,out=[];for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+step*1e-9;v+=step)out.push(v);return {out,step}}
+const tf=(v,st)=>{const dec=Math.max(0,-Math.floor(Math.log10(st)+1e-9));return (Math.abs(v)<st*1e-6?0:v).toFixed(dec).replace('-','−')};
+const FONT='13px "IBM Plex Sans",system-ui,sans-serif',BOLD='600 13px "IBM Plex Sans",system-ui,sans-serif';
+function halo(ctx,t,x,y,col,bg=C.bg){ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle=bg;ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y)}
+function frame(s,box,xr,yr,xl,yl,nx=8,ny=5){const {ctx,W,H}=s,[t,r,b,l]=box,L=l,R=W-r,T=t,B=H-b;
+ const X=v=>L+(v-xr[0])/(xr[1]-xr[0])*(R-L),Y=v=>B-(v-yr[0])/(yr[1]-yr[0])*(B-T);
+ const tx=ticks(xr[0],xr[1],W<520?Math.max(3,Math.round(nx/2)):nx),ty=ticks(yr[0],yr[1],ny);
+ ctx.font=FONT;ctx.lineWidth=1;ctx.strokeStyle=C.line;ctx.beginPath();
+ for(const v of tx.out){const x=Math.round(X(v))+.5;ctx.moveTo(x,T);ctx.lineTo(x,B)}
+ for(const v of ty.out){const y=Math.round(Y(v))+.5;ctx.moveTo(L,y);ctx.lineTo(R,y)}
+ ctx.stroke();ctx.strokeStyle=C.mute;ctx.beginPath();ctx.moveTo(L,B+.5);ctx.lineTo(R,B+.5);ctx.moveTo(L-.5,T);ctx.lineTo(L-.5,B);ctx.stroke();
+ ctx.fillStyle=C.mute;ctx.textAlign='center';ctx.textBaseline='top';for(const v of tx.out)ctx.fillText(tf(v,tx.step),X(v),B+6);
+ ctx.textAlign='right';ctx.textBaseline='middle';for(const v of ty.out)ctx.fillText(tf(v,ty.step),L-6,Y(v));
+ ctx.textAlign='right';ctx.textBaseline='bottom';halo(ctx,xl,R-4,B-4,C.mute);
+ ctx.textAlign='left';ctx.textBaseline='top';halo(ctx,yl,L+6,T+4,C.mute);
+ return {X,Y,L,R,T,B}}
+
+/* ---------- control helpers ---------- */
+function ctl(id,get,set,show,log=false){const el=$('#'+id),o=$('#'+id+'-o');const paint=()=>{o.textContent=show(get())};
+ const sync=()=>{el.value=log?Math.log10(get()):get();paint()};
+ el.addEventListener('input',()=>{set(log?10**(+el.value):+el.value);paint()});sync();return {el,sync}}
+function wchk(id,get,set){const el=$('#'+id);el.checked=!!get();el.addEventListener('change',()=>set(el.checked));return {el,sync(){el.checked=!!get()}}}
+function wseg(id,get,set){const el=$('#'+id);const paint=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(get()))));
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);paint()});paint();return {sync:paint}}
+function chips(id,list,apply){const el=$('#'+id);el.innerHTML=list.map((p,i)=>`<button type="button" class="chip" data-i="${i}">${p[0]}</button>`).join('');
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)apply(list[+b.dataset.i])})}
+const sl=(id,label,min,max,step,c)=>`<div class="sl"><label for="${id}">${label}</label><output id="${id}-o"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${step}"${c?` style="--c:var(--${c})"`:''}></div>`;
+const readout=(id,rows)=>{$(id).innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')};
+
+/* =====================================================================
+   1. ONE-DIMENSIONAL SUPERPOSITION
+   ===================================================================== */
+const WC=['w1','w2','w3'];
+const M1={L:10,t:0,play:!reduce,speed:1,lockV:true,v:2,px:5,comp:true,dirty:true,fr:0,w:[
+ {on:true,A:1,lam:4,f:.5,phi:0,dir:1},{on:true,A:1,lam:4,f:.5,phi:0,dir:-1},{on:false,A:.6,lam:2.5,f:.8,phi:0,dir:1}]};
+const yw=(w,x,t)=>w.A*Math.sin(TAU*(x/w.lam-w.dir*w.f*t)+w.phi*PI);
+const ytot=(x,t)=>M1.w.reduce((a,w)=>w.on?a+yw(w,x,t):a,0);
+const th1=(w,x,t)=>TAU*(x/w.lam-w.dir*w.f*t)+w.phi*PI;
+
+function analyse1(){const a=M1.w.filter(w=>w.on),eq=(p,q)=>Math.abs(p-q)<1e-6;
+ if(a.length!==2)return {kind:a.length===0?'none':a.length===1?'single':'multi'};
+ const [p,q]=a;
+ if(p.dir!==q.dir&&eq(p.lam,q.lam)&&eq(p.f,q.f)){const k=TAU/p.lam,ph=(p.phi+q.phi)*PI;
+  return {kind:'standing',p,q,env:x=>Math.sqrt(Math.max(0,p.A**2+q.A**2-2*p.A*q.A*Math.cos(2*k*x+ph)))}}
+ if(p.dir===q.dir)return {kind:eq(p.f,q.f)&&eq(p.lam,q.lam)?'interference':'beats',p,q,env:(x,t)=>Math.sqrt(Math.max(0,p.A**2+q.A**2+2*p.A*q.A*Math.cos(th1(p,x,t)-th1(q,x,t))))};
+ return {kind:'general'}}
+
+$('#m1cards').innerHTML=M1.w.map((w,i)=>`<div class="card" style="--c:var(--${WC[i]})">
+ <div class="card-h"><label class="ck"><input type="checkbox" id="w${i}on"><span class="sw"></span><strong>Wave ${i+1}</strong></label>
+ <div class="seg" id="w${i}dir" role="group" aria-label="Direction of wave ${i+1}"><button type="button" data-v="1" aria-label="Travels right">→</button><button type="button" data-v="-1" aria-label="Travels left">←</button></div></div>
+ <div class="g2">${sl(`w${i}A`,'Amplitude',0,2,.05,WC[i])}${sl(`w${i}lam`,'Wavelength',.5,8,.05,WC[i])}${sl(`w${i}f`,'Frequency',.05,3,.01,WC[i])}${sl(`w${i}phi`,'Phase',0,2,.05,WC[i])}</div>
+ <p class="info" id="w${i}info"></p></div>`).join('');
+
+const ch1=()=>{M1.dirty=true;readM1()};
+const K1=M1.w.map((w,i)=>{const c={};
+ c.on=wchk(`w${i}on`,()=>w.on,v=>{w.on=v;ch1()});
+ c.dir=wseg(`w${i}dir`,()=>w.dir,v=>{w.dir=+v;ch1()});
+ c.A=ctl(`w${i}A`,()=>w.A,v=>{w.A=v;ch1()},v=>`${f2(v)} m`);
+ c.lam=ctl(`w${i}lam`,()=>w.lam,v=>{w.lam=v;if(M1.lockV){w.f=M1.v/v;c.f.sync()}ch1()},v=>`${f2(v)} m`);
+ c.f=ctl(`w${i}f`,()=>w.f,v=>{w.f=v;ch1()},v=>`${f2(v)} Hz`);
+ c.phi=ctl(`w${i}phi`,()=>w.phi,v=>{w.phi=v;ch1()},v=>`${f2(v)}π`);
+ return c});
+const K1v=ctl('m1v',()=>M1.v,v=>{M1.v=v;applyLock()},v=>`${f2(v,1)} m s⁻¹`);
+const K1lock=wchk('m1lock',()=>M1.lockV,v=>{M1.lockV=v;applyLock()});
+wchk('m1comp',()=>M1.comp,v=>{M1.comp=v;M1.dirty=true});
+ctl('m1spd',()=>M1.speed,v=>{M1.speed=v},v=>`${f2(v)}×`);
+function applyLock(){M1.w.forEach((w,i)=>{if(M1.lockV)w.f=M1.v/w.lam;K1[i].f.el.disabled=M1.lockV;K1[i].f.sync()});K1v.el.disabled=!M1.lockV;ch1()}
+const playBtn=(id,M)=>{const b=$(id);const p=()=>{b.textContent=M.play?'Pause':'Play'};b.addEventListener('click',()=>{M.play=!M.play;p()});p();return p};
+playBtn('#m1play',M1);
+$('#m1step').addEventListener('click',()=>{M1.t+=.05;ch1()});
+$('#m1reset').addEventListener('click',()=>{M1.t=0;ch1()});
+
+const P1=[['Standing wave',[[1,1,4,0,1],[1,1,4,0,-1],[0,.6,2.5,0,1]],5],
+ ['Constructive',[[1,1,4,0,1],[1,.7,4,0,1],[0,.6,2.5,0,1]],5],
+ ['Destructive',[[1,1,4,0,1],[1,.7,4,1,1],[0,.6,2.5,0,1]],5],
+ ['Beats',[[1,1,2,0,1],[1,1,1.6667,0,1],[0,.6,2.5,0,1]],5],
+ ['Wave packet',[[1,.6,2,0,1],[1,.6,1.6667,0,1],[1,.6,2.5,0,1]],5]];
+chips('m1pre',P1,([,ws,px])=>{M1.lockV=true;M1.v=2;M1.px=px;M1.t=0;
+ ws.forEach(([on,A,lam,phi,dir],i)=>Object.assign(M1.w[i],{on:!!on,A,lam,phi,dir,f:M1.v/lam}));
+ K1.forEach(c=>{for(const k in c)c[k].sync()});K1v.sync();K1lock.sync();applyLock()});
+
+function readM1(){const an=analyse1(),P=M1.px,t=M1.t;
+ const rows=[['Time t',`${f2(t)} s`],['Probe P at x',`${f2(P)} m`],['Displacement at P',`${f2(ytot(P,t),3)} m`]];
+ if(an.kind==='standing'){const {p,q}=an;rows.push(['Pattern','Standing wave'],['Node spacing λ/2',`${f2(p.lam/2)} m`],['Antinode amplitude',`${f2(p.A+q.A)} m`],['Node amplitude',`${f2(Math.abs(p.A-q.A))} m`],['Amplitude at P',`${f2(an.env(P))} m`])}
+ else if(an.kind==='interference'){const {p,q}=an,dp=((q.phi-p.phi)%2+2)%2,cs=Math.cos(dp*PI),R=Math.sqrt(Math.max(0,p.A**2+q.A**2+2*p.A*q.A*cs));
+  rows.push(['Pattern',cs>.98?'Constructive interference':cs<-.98?'Destructive interference':'Partial interference'],['Phase difference Δφ',`${f2(dp)}π rad (${f2(dp*180,0)}°)`],['Equivalent path difference',`${f2(dp/2)}λ = ${f2(dp/2*p.lam)} m`],['Resultant amplitude',`${f2(R)} m`])}
+ else if(an.kind==='beats'){const {p,q}=an,fb=Math.abs(p.f-q.f),dk=Math.abs(1/p.lam-1/q.lam);
+  rows.push(['Pattern','Beats / wave group'],['Beat frequency |f₁ − f₂|',`${f2(fb,3)} Hz`],['Beat period',fb>1e-9?`${f2(1/fb)} s`:'∞'],['Envelope repeat length',dk>1e-9?`${f2(1/dk)} m`:'∞'],['Group speed',dk>1e-9?`${f2(Math.abs((p.f-q.f)/(1/p.lam-1/q.lam)))} m s⁻¹`:'—'])}
+ else rows.push(['Pattern',{none:'No waves switched on',single:'Single travelling wave',multi:'Three-wave superposition',general:'General superposition'}[an.kind]]);
+ const vs=M1.w.filter(w=>w.on).map(w=>w.f*w.lam);if(vs.length>1&&Math.max(...vs)-Math.min(...vs)>1e-6)rows.push(['Note','Speeds differ: dispersive medium']);
+ readout('#m1read',rows);
+ M1.w.forEach((w,i)=>{$(`#w${i}info`).textContent=`v = ${f2(w.f*w.lam)} m s⁻¹ · T = ${f2(1/w.f)} s · k = ${f2(TAU/w.lam)} rad m⁻¹`})}
+
+const S1=surface('#f1',()=>M1.dirty=true),S1b=surface('#f1b',()=>M1.dirty=true);
+function curve(ctx,n,x0,x1,X,Y,fn){ctx.beginPath();for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=Y(fn(x));i?ctx.lineTo(X(x),y):ctx.moveTo(X(x),y)}ctx.stroke()}
+function drawM1(){const s=S1,{ctx,W,H}=s;if(!W)return;ctx.clearRect(0,0,W,H);
+ const on=M1.w.filter(w=>w.on),amax=Math.max(.5,on.reduce((a,w)=>a+w.A,0))*1.15,t=M1.t,an=analyse1();
+ const F=s.F=frame(s,[14,14,28,46],[0,M1.L],[-amax,amax],'x / m','y / m',10,4),n=Math.ceil(F.R-F.L);
+ ctx.save();ctx.beginPath();ctx.rect(F.L,F.T,F.R-F.L,F.B-F.T);ctx.clip();
+ ctx.strokeStyle=C.mute;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(F.L,F.Y(0));ctx.lineTo(F.R,F.Y(0));ctx.stroke();
+ if(an.env){ctx.setLineDash([5,4]);ctx.strokeStyle=C.mute;ctx.lineWidth=1.25;curve(ctx,n,0,M1.L,F.X,F.Y,x=>an.env(x,t));curve(ctx,n,0,M1.L,F.X,F.Y,x=>-an.env(x,t));ctx.setLineDash([])}
+ ctx.lineJoin='round';
+ if(M1.comp)M1.w.forEach((w,i)=>{if(!w.on)return;ctx.strokeStyle=C[WC[i]];ctx.lineWidth=1.75;curve(ctx,n,0,M1.L,F.X,F.Y,x=>yw(w,x,t))});
+ if(on.length){ctx.strokeStyle=C.ink;ctx.lineWidth=3;curve(ctx,n,0,M1.L,F.X,F.Y,x=>ytot(x,t))}
+ if(an.kind==='standing'){const ph=(an.p.phi+an.q.phi)/2,sp=an.p.lam/2,lbl=sp/M1.L*(F.R-F.L)>20;ctx.font=BOLD;ctx.textAlign='center';ctx.textBaseline='bottom';
+  for(let k=-3;k<=Math.ceil(M1.L/sp)+3;k++)for(const [kind,o] of [['N',0],['A',.5]]){const x=(k+o-ph)*sp;if(x<-1e-9||x>M1.L+1e-9)continue;const X=F.X(x);
+   if(kind==='N'){ctx.fillStyle=C.bg;ctx.strokeStyle=C.acc;ctx.lineWidth=1.75;ctx.beginPath();ctx.arc(X,F.Y(0),4.5,0,TAU);ctx.fill();ctx.stroke()}
+   if(lbl)halo(ctx,kind,X,F.B-4,kind==='N'?C.acc:C.mute)}}
+ ctx.restore();
+ const px=F.X(M1.px),py=F.Y(ytot(M1.px,t));ctx.strokeStyle=C.acc;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(px,F.T);ctx.lineTo(px,F.B);ctx.stroke();
+ ctx.fillStyle=C.acc;ctx.beginPath();ctx.arc(px,py,5.5,0,TAU);ctx.fill();ctx.font=BOLD;ctx.textAlign='left';ctx.textBaseline='top';halo(ctx,'P',px+7,F.T+22,C.acc)}
+function drawScope(){const s=S1b,{ctx,W,H}=s;if(!W)return;ctx.clearRect(0,0,W,H);
+ const on=M1.w.filter(w=>w.on),amax=Math.max(.5,on.reduce((a,w)=>a+w.A,0))*1.15,t=M1.t,Tw=10,x=M1.px;
+ const F=frame(s,[12,14,26,46],[-Tw,0],[-amax,amax],'time before now / s',`y at P, x = ${f2(x)} m`,10,2),n=Math.ceil(F.R-F.L);
+ ctx.save();ctx.beginPath();ctx.rect(F.L,F.T,F.R-F.L,F.B-F.T);ctx.clip();ctx.lineJoin='round';
+ if(M1.comp)M1.w.forEach((w,i)=>{if(!w.on)return;ctx.strokeStyle=C[WC[i]];ctx.lineWidth=1.5;curve(ctx,n,-Tw,0,F.X,F.Y,u=>yw(w,x,t+u))});
+ if(on.length){ctx.strokeStyle=C.ink;ctx.lineWidth=2.5;curve(ctx,n,-Tw,0,F.X,F.Y,u=>ytot(x,t+u))}
+ ctx.restore()}
+const setP1=e=>{const F=S1.F;if(!F)return;const r=S1.c.getBoundingClientRect();M1.px=clamp((e.clientX-r.left-F.L)/(F.R-F.L)*M1.L,0,M1.L);ch1()};
+S1.c.addEventListener('pointerdown',e=>{try{S1.c.setPointerCapture(e.pointerId)}catch(_){}setP1(e)});
+S1.c.addEventListener('pointermove',e=>{if(e.buttons)setP1(e)});
+M1.tick=dt=>{if(M1.play){M1.t+=dt*M1.speed;M1.dirty=true;if(++M1.fr%8===0)readM1()}if(M1.dirty){M1.dirty=false;drawM1();drawScope()}};
+
+/* =====================================================================
+   2. TWO-SOURCE RIPPLE TANK
+   ===================================================================== */
+const M2={Wcm:60,x0:4,lam:2.5,d:8,dphi:0,f:1.2,play:!reduce,t:0,mode:'inst',lines:true,fall:true,two:true,P:null,dirty:true,geo:true};
+const G={gw:0,gh:0,Hcm:40,cell:1,ref:1};
+const lut=stops=>{const T=new Uint8ClampedArray(768);for(let i=0;i<256;i++){const u=i/255*(stops.length-1),j=Math.min(stops.length-2,Math.floor(u)),f=u-j;for(let c=0;c<3;c++)T[i*3+c]=stops[j][c]+(stops[j+1][c]-stops[j][c])*f}return T};
+const LUT_W=lut([[3,26,58],[18,78,142],[82,150,206],[228,243,252]]),LUT_I=lut([[3,10,20],[14,58,112],[88,166,218],[250,252,255]]);
+const srcY=()=>{const yc=G.Hcm/2;return M2.two?[yc-M2.d/2,yc+M2.d/2]:[yc,yc]};
+function buildM2(){const s=S2;if(!s.W)return false;
+ const gw=clamp(Math.round(s.W/2),80,420),gh=Math.max(40,Math.round(gw*s.H/s.W));
+ if(G.gw!==gw||G.gh!==gh){G.off=document.createElement('canvas');G.off.width=gw;G.off.height=gh;G.octx=G.off.getContext('2d');G.img=G.octx.createImageData(gw,gh);G.S=new Float32Array(gw*gh);G.Cc=new Float32Array(gw*gh);G.gw=gw;G.gh=gh}
+ G.Hcm=M2.Wcm*s.H/s.W;G.cell=M2.Wcm/gw;
+ if(!M2.P)M2.P={x:M2.Wcm*.72,y:G.Hcm/2-4};M2.P.y=clamp(M2.P.y,0,G.Hcm);
+ const k=TAU/M2.lam,x0=M2.x0,[y1,y2]=srcY(),ph=M2.dphi*PI,cell=G.cell,S=G.S,Cc=G.Cc;
+ for(let j=0;j<gh;j++){const y=(j+.5)*cell;for(let i=0;i<gw;i++){const x=(i+.5)*cell,p=j*gw+i;
+  const r1=Math.hypot(x-x0,y-y1),a1=M2.fall?1/Math.sqrt(Math.max(r1,.4)):1;let sv=a1*Math.sin(k*r1),cv=a1*Math.cos(k*r1);
+  if(M2.two){const r2=Math.hypot(x-x0,y-y2),a2=M2.fall?1/Math.sqrt(Math.max(r2,.4)):1;sv+=a2*Math.sin(k*r2+ph);cv+=a2*Math.cos(k*r2+ph)}
+  S[p]=sv;Cc[p]=cv}}
+ G.ref=(M2.two?2:1)*(M2.fall?1/Math.sqrt(M2.Wcm*.3):1);M2.geo=false;readM2();return true}
+function drawM2(){const s=S2,{ctx,W,H}=s;if(!W)return;if(M2.geo&&!buildM2())return;
+ const n=G.gw*G.gh,S=G.S,Cc=G.Cc,d=G.img.data,inv=1/G.ref;
+ if(M2.mode==='inst'){const w=TAU*M2.f*M2.t,ct=Math.cos(w),st=Math.sin(w);
+  for(let p=0;p<n;p++){let k=((S[p]*ct-Cc[p]*st)*inv+1)*127.5|0;k=k<0?0:k>255?255:k;const o=p*4,l=k*3;d[o]=LUT_W[l];d[o+1]=LUT_W[l+1];d[o+2]=LUT_W[l+2];d[o+3]=255}}
+ else for(let p=0;p<n;p++){let k=Math.sqrt(S[p]*S[p]+Cc[p]*Cc[p])*inv*255|0;k=k>255?255:k;const o=p*4,l=k*3;d[o]=LUT_I[l];d[o+1]=LUT_I[l+1];d[o+2]=LUT_I[l+2];d[o+3]=255}
+ G.octx.putImageData(G.img,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(G.off,0,0,W,H);
+ const sx=W/M2.Wcm,[y1,y2]=srcY(),yc=G.Hcm/2,pinkish=C.acc,dark='rgba(2,14,30,.85)';
+ ctx.font=BOLD;
+ if(M2.lines&&M2.two&&M2.d>0){const c=M2.d/2,off=M2.dphi/2,labels=[];ctx.lineWidth=1.4;
+  for(let m=-80;m<=80;m++)for(const node of [false,true]){const base=node?m+.5:m,D=(base-off)*M2.lam;if(Math.abs(D)>=M2.d-1e-9)continue;
+   const a=Math.abs(D)/2,b=Math.sqrt(c*c-a*a);if(b<1e-3)continue;const sg=Math.sign(D),smax=Math.asinh(2*M2.Wcm/b);
+   ctx.beginPath();for(let i=-200;i<=200;i++){const sv=smax*i/200,x=(M2.x0+b*Math.sinh(sv))*sx,y=(yc-sg*a*Math.cosh(sv))*sx;i>-200?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+   ctx.setLineDash(node?[6,5]:[]);ctx.strokeStyle=node?pinkish:'rgba(205,222,238,.75)';ctx.stroke();
+   if(!node){const sv=Math.asinh(Math.max(0,(W-84)/sx-M2.x0)/b),yl=(yc-sg*a*Math.cosh(sv))*sx;if(yl>12&&yl<H-12)labels.push([yl,m])}}
+  ctx.setLineDash([]);ctx.textAlign='right';ctx.textBaseline='middle';let lastY=-99;labels.sort((p,q)=>p[0]-q[0]);
+  for(const [yl,m] of labels){if(yl-lastY<16)continue;lastY=yl;halo(ctx,m===0?'0':m>0?`+${m}`:`−${-m}`,W-72,yl,'#fff',dark)}}
+ const P=M2.P,Px=P.x*sx,Py=P.y*sx,srcs=M2.two?[[y1,'S₁'],[y2,'S₂']]:[[y1,'S']];
+ ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;for(const [yy] of srcs){ctx.beginPath();ctx.moveTo(M2.x0*sx,yy*sx);ctx.lineTo(Px,Py);ctx.stroke()}
+ for(const [yy,lb] of srcs){ctx.fillStyle='#fff';ctx.strokeStyle=dark;ctx.lineWidth=2;ctx.beginPath();ctx.arc(M2.x0*sx,yy*sx,5,0,TAU);ctx.fill();ctx.stroke();ctx.textAlign='right';ctx.textBaseline='middle';halo(ctx,lb,M2.x0*sx-9,yy*sx,'#fff',dark)}
+ ctx.fillStyle=C.acc;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(Px,Py,6,0,TAU);ctx.fill();ctx.stroke();ctx.textAlign='left';ctx.textBaseline='bottom';halo(ctx,'P',Px+8,Py-6,'#fff',dark);
+ const pw=64;ctx.fillStyle='rgba(2,12,24,.78)';ctx.fillRect(W-pw,0,pw,H);let Im=0;const col=[];for(let j=0;j<G.gh;j++){const p=j*G.gw+G.gw-1,I=S[p]*S[p]+Cc[p]*Cc[p];col.push(I);if(I>Im)Im=I}
+ ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();col.forEach((I,j)=>{const x=W-8-(Im?I/Im:0)*(pw-18),y=(j+.5)*G.cell*sx;j?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+ ctx.textAlign='center';ctx.textBaseline='top';ctx.font=FONT;ctx.fillStyle='#e6eef6';ctx.fillText('Edge I',W-pw/2,6)}
+function readM2(){const [y1,y2]=srcY(),P=M2.P||{x:40,y:G.Hcm/2},r1=Math.hypot(P.x-M2.x0,P.y-y1),r2=Math.hypot(P.x-M2.x0,P.y-y2),dr=r2-r1;
+ const rows=[['Wave speed v = fλ',`${f2(M2.f*M2.lam)} cm s⁻¹`],['Period T',`${f2(1/M2.f)} s`]];
+ if(M2.two){const del=((2*dr/M2.lam+M2.dphi)%2+2)%2,I=Math.cos(del*PI/2)**2;let na=0;for(let m=-80;m<=80;m++)if(Math.abs((m-M2.dphi/2)*M2.lam)<M2.d)na++;
+  rows.push(['d / λ',f2(M2.d/M2.lam)],['Antinodal lines',String(na)],['r₁ = S₁P',`${f2(r1)} cm`],['r₂ = S₂P',`${f2(r2)} cm`],['Path difference r₂ − r₁',`${f2(dr)} cm = ${f2(dr/M2.lam)}λ`],['Phase difference at P',`${f2(del)}π rad`],['Relative intensity at P',f2(I)],['Interference at P',I>.95?'Constructive':I<.05?'Destructive':'Partial'],['Edge fringe spacing ≈ λL/d',M2.d>0?`${f2(M2.lam*(M2.Wcm-M2.x0)/M2.d)} cm`:'—']);
+ }else rows.push(['Distance SP',`${f2(r1)} cm = ${f2(r1/M2.lam)}λ`],['Pattern','Circular wavefronts, no interference']);
+ readout('#m2read',rows)}
+const S2=surface('#f2',()=>{M2.geo=true;M2.dirty=true});
+const ch2=(g=true)=>{if(g)M2.geo=true;M2.dirty=true;readM2()};
+const K2={lam:ctl('m2lam',()=>M2.lam,v=>{M2.lam=v;ch2()},v=>`${f2(v)} cm`),d:ctl('m2d',()=>M2.d,v=>{M2.d=v;ch2()},v=>`${f2(v,1)} cm`),
+ phi:ctl('m2phi',()=>M2.dphi,v=>{M2.dphi=v;ch2()},v=>`${f2(v)}π`),f:ctl('m2f',()=>M2.f,v=>{M2.f=v;ch2(false)},v=>`${f2(v)} Hz`),
+ lines:wchk('m2lines',()=>M2.lines,v=>{M2.lines=v;ch2(false)}),fall:wchk('m2fall',()=>M2.fall,v=>{M2.fall=v;ch2()}),two:wchk('m2two',()=>M2.two,v=>{M2.two=v;ch2()}),
+ mode:wseg('m2mode',()=>M2.mode,v=>{M2.mode=v;ch2(false)})};
+playBtn('#m2play',M2);
+chips('m2pre',[['In phase',2.5,8,0,1],['Antiphase',2.5,8,1,1],['d = 6λ',2,12,0,1],['Long wavelength',5,8,0,1],['Single source',2.5,8,0,0]],([,lam,d,phi,two])=>{Object.assign(M2,{lam,d,dphi:phi,two:!!two});for(const k in K2)K2[k].sync();ch2()});
+const setP2=e=>{const r=S2.c.getBoundingClientRect(),sx=S2.W/M2.Wcm;M2.P={x:clamp((e.clientX-r.left)/sx,0,M2.Wcm),y:clamp((e.clientY-r.top)/sx,0,G.Hcm)};ch2(false)};
+S2.c.addEventListener('pointerdown',e=>{try{S2.c.setPointerCapture(e.pointerId)}catch(_){}setP2(e)});
+S2.c.addEventListener('pointermove',e=>{if(e.buttons)setP2(e)});
+M2.tick=dt=>{if(M2.play&&M2.mode==='inst'){M2.t+=dt;M2.dirty=true}if(M2.dirty){M2.dirty=false;drawM2()}};
+
+/* =====================================================================
+   3. SLITS, GRATINGS AND THE DIFFRACTION ENVELOPE
+   ===================================================================== */
+const M3={lam:632.8,white:false,N:2,d:250,a:50,D:2,Y:30,env:true,hy:null,dirty:true};
+function wl2rgb(w){let r=0,g=0,b=0;
+ if(w>=380&&w<440){r=(440-w)/60;b=1}else if(w>=440&&w<490){g=(w-440)/50;b=1}else if(w>=490&&w<510){g=1;b=(510-w)/20}
+ else if(w>=510&&w<580){r=(w-510)/70;g=1}else if(w>=580&&w<645){r=1;g=(645-w)/65}else if(w>=645&&w<=780)r=1;
+ const f=w<420?.3+.7*(w-380)/40:w>700?.3+.7*(780-w)/80:1;return [r*f,g*f,b*f]}
+const rgbCss=(w,a=1)=>{const c=wl2rgb(w).map(v=>Math.round(v*255));return `rgba(${c[0]},${c[1]},${c[2]},${a})`};
+function I3(y,lam){const sn=Math.sin(Math.atan(y/1000/M3.D)),k=PI*sn/(lam*1e-3),b=k*M3.a,al=k*M3.d;
+ const e=Math.abs(b)<1e-9?1:(Math.sin(b)/b)**2;let g=1;if(M3.N>1){const sa=Math.sin(al);g=Math.abs(sa)<1e-9?1:(Math.sin(M3.N*al)/(M3.N*sa))**2}return [e*g,e]}
+const S3a=surface('#f3a',()=>M3.dirty=true),S3b=surface('#f3b',()=>M3.dirty=true);
+const BOX3=[14,16,28,52];
+function drawStrip(){const s=S3a,{ctx,W,H}=s;if(!W)return;const L=BOX3[3],R=W-BOX3[1],top=10,bh=H-40;
+ ctx.fillStyle='#07080a';ctx.fillRect(0,0,W,H);
+ const n=Math.max(2,Math.round((R-L)*s.dpr));if(!M3.row||M3.row.width!==n){M3.row=document.createElement('canvas');M3.row.width=n;M3.row.height=1}
+ const rc=M3.row.getContext('2d'),img=rc.createImageData(n,1),d=img.data,WL=[];let nr=1,ng=1,nb=1;
+ if(M3.white){nr=ng=nb=0;for(let l=400;l<=700;l+=10){const c=wl2rgb(l);WL.push([l,c]);nr+=c[0];ng+=c[1];nb+=c[2]}}
+ const cm=wl2rgb(M3.lam),gm=v=>Math.round(255*Math.sqrt(clamp(v,0,1)));
+ for(let i=0;i<n;i++){const y=-M3.Y+2*M3.Y*(i+.5)/n;let r,g,b;
+  if(M3.white){r=g=b=0;for(const [l,c] of WL){const I=I3(y,l)[0];r+=c[0]*I;g+=c[1]*I;b+=c[2]*I}r/=nr;g/=ng;b/=nb}
+  else{const I=I3(y,M3.lam)[0];r=cm[0]*I;g=cm[1]*I;b=cm[2]*I}
+  d[4*i]=gm(r);d[4*i+1]=gm(g);d[4*i+2]=gm(b);d[4*i+3]=255}
+ rc.putImageData(img,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(M3.row,L,top,R-L,bh);
+ const tk=ticks(-M3.Y,M3.Y,W<520?4:8);ctx.strokeStyle='#6b7480';ctx.fillStyle='#c9ced6';ctx.font=FONT;ctx.lineWidth=1;ctx.textAlign='center';ctx.textBaseline='top';
+ for(const v of tk.out){const x=Math.round(L+(v+M3.Y)/(2*M3.Y)*(R-L))+.5;ctx.beginPath();ctx.moveTo(x,top+bh+2);ctx.lineTo(x,top+bh+7);ctx.stroke();ctx.fillText(tf(v,tk.step),x,top+bh+9)}
+ ctx.textAlign='left';ctx.fillText('mm',8,top+bh+9);ctx.textBaseline='middle';ctx.fillText('Screen',8,top+bh/2-8)}
+function drawG3(){const s=S3b,{ctx,W,H}=s;if(!W)return;ctx.clearRect(0,0,W,H);
+ const F=s.F=frame(s,BOX3,[-M3.Y,M3.Y],[0,1.1],'y / mm','I / I₀',8,4),n=Math.ceil((F.R-F.L)*2),yv=i=>-M3.Y+2*M3.Y*i/n;
+ ctx.save();ctx.beginPath();ctx.rect(F.L,F.T,F.R-F.L,F.B-F.T);ctx.clip();ctx.lineJoin='round';
+ const line=(lam,idx)=>{ctx.beginPath();for(let i=0;i<=n;i++){const y=yv(i),v=I3(y,lam)[idx];i?ctx.lineTo(F.X(y),F.Y(v)):ctx.moveTo(F.X(y),F.Y(v))}};
+ if(M3.white){for(const l of [450,550,650]){line(l,0);ctx.strokeStyle=rgbCss(l);ctx.lineWidth=1.75;ctx.stroke()}}
+ else{line(M3.lam,0);ctx.lineTo(F.R,F.B);ctx.lineTo(F.L,F.B);ctx.closePath();ctx.fillStyle=rgbCss(M3.lam,.22);ctx.fill();
+  line(M3.lam,0);ctx.strokeStyle=C.ink;ctx.lineWidth=1.75;ctx.stroke();
+  if(M3.env&&M3.N>1){line(M3.lam,1);ctx.setLineDash([5,4]);ctx.strokeStyle=C.mute;ctx.lineWidth=1.25;ctx.stroke();ctx.setLineDash([])}}
+ if(M3.hy!=null){const x=F.X(M3.hy);ctx.strokeStyle=C.acc;ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(x,F.T);ctx.lineTo(x,F.B);ctx.stroke()}
+ ctx.restore();
+ if(!M3.white&&M3.N>1){const lam=M3.lam*1e-3,mm=Math.floor(M3.d/lam),pts=[];
+  for(let m=-mm;m<=mm;m++){const sn=m*lam/M3.d;if(Math.abs(sn)>=1)continue;const y=M3.D*Math.tan(Math.asin(sn))*1000;if(Math.abs(y)>M3.Y)continue;const [I,e]=I3(y,M3.lam);pts.push({m,X:F.X(y),I,miss:e<.003&&m!==0})}
+  pts.sort((p,q)=>Math.abs(p.m)-Math.abs(q.m));const kept=[];for(const p of pts)if(kept.every(k=>Math.abs(k.X-p.X)>=26))kept.push(p);
+  ctx.font=BOLD;ctx.textAlign='center';ctx.textBaseline='bottom';
+  for(const p of kept){const t=p.m<0?`−${-p.m}`:String(p.m);p.miss?halo(ctx,`(${t})`,p.X,F.Y(.08),C.mute):halo(ctx,t,p.X,Math.max(F.T+16,F.Y(p.I)-5),C.ink)}}}
+function readM3(){const lam=M3.lam*1e-9,d=M3.d*1e-6,a=M3.a*1e-6,D=M3.D,rows=[];
+ if(M3.white){for(const l of [400,550,700])rows.push([`Fringe spacing, ${l} nm`,`${f2(l*1e-9*D/d*1e3,3)} mm`]);rows.push(['Central fringe','White; higher orders spread into spectra, violet innermost'])}
+ else if(M3.N>1){const sa=lam*D/d,sn=lam/d;rows.push(['Fringe spacing s = λD/d',`${f2(sa*1e3,3)} mm`]);
+  if(sn<1){const y1=D*Math.tan(Math.asin(sn));rows.push(['1st-order position (exact)',`${f2(y1*1e3,3)} mm`],['Small-angle error in s',`${f2(Math.abs(sa-y1)/y1*100,3)} %`],['θ₁ = sin⁻¹(λ/d)',`${f2(Math.asin(sn)*180/PI,3)}°`])}else rows.push(['1st order','Not formed: λ > d']);
+  rows.push(['Highest order (sinθ < 1)',String(Math.floor(d/lam*(1-1e-12)))]);}
+ if(!M3.white){const se=lam/a;rows.push(['Envelope first minimum',se<1?`±${f2(D*Math.tan(Math.asin(se))*1e3)} mm`:'None: λ > a, light fills the screen']);
+  if(M3.N>1){const r=d/a,ri=Math.round(r),cnt=2*(Math.ceil(r-1e-9)-1)+1;rows.push(['d / a',f2(r)],['Bright fringes in central envelope',String(cnt)],['Missing orders',Math.abs(r-ri)<.01*r?`±${ri}, ±${2*ri}, …`:'None (d/a not a whole number)']);
+   if(M3.N>2)rows.push(['Secondary maxima between principal maxima',String(M3.N-2)])}}
+ readout('#m3read',rows)}
+const ch3=()=>{M3.dirty=true};
+const K3={lam:ctl('m3lam',()=>M3.lam,v=>{M3.lam=Math.round(v*10)/10;ch3()},v=>`${f2(v,1)} nm`),N:ctl('m3N',()=>M3.N,v=>{M3.N=v;ch3()},v=>String(v)),
+ D:ctl('m3D',()=>M3.D,v=>{M3.D=v;ch3()},v=>`${f2(v)} m`),
+ d:ctl('m3d',()=>M3.d,v=>{M3.d=+v.toPrecision(3);if(M3.a>M3.d){M3.a=M3.d;K3.a.sync()}ch3()},v=>`${v<10?f2(v,2):f2(v,0)} μm`,true),
+ a:ctl('m3a',()=>M3.a,v=>{M3.a=Math.min(+v.toPrecision(3),M3.d);ch3()},v=>`${v<10?f2(v,2):f2(v,0)} μm`,true),
+ Y:ctl('m3Y',()=>M3.Y,v=>{M3.Y=+v.toPrecision(3);ch3()},v=>`${v<10?f2(v,1):f2(v,0)} mm`,true),
+ white:wchk('m3white',()=>M3.white,v=>{M3.white=v;K3.lam.el.disabled=v;ch3()}),env:wchk('m3env',()=>M3.env,v=>{M3.env=v;ch3()})};
+chips('m3pre',[['He–Ne double slit',632.8,0,2,250,50,2,30],['Green 532 nm',532,0,2,250,50,2,30],['Violet 405 nm',405,0,2,250,50,2,30],['Missing orders',632.8,0,2,200,50,2,60],['Single slit',632.8,0,1,250,80,2,60],['Grating 300 lines/mm',632.8,0,20,3.33,1.2,1,800],['White light',550,1,2,250,50,2,25]],
+ ([,lam,white,N,d,a,D,Y])=>{Object.assign(M3,{lam,white:!!white,N,d,a,D,Y});for(const k in K3)K3[k].sync();K3.lam.el.disabled=M3.white;ch3()});
+S3b.c.addEventListener('pointermove',e=>{const F=S3b.F;if(!F)return;const r=S3b.c.getBoundingClientRect(),x=e.clientX-r.left;if(x<F.L||x>F.R){M3.hy=null;ch3();return}
+ const y=-M3.Y+(x-F.L)/(F.R-F.L)*2*M3.Y,th=Math.atan(y/1000/M3.D),lam=M3.white?550:M3.lam,I=I3(y,lam)[0];M3.hy=y;
+ $('#m3hover').textContent=`y = ${f2(y,2)} mm · θ = ${f2(th*180/PI,3)}° · path difference d sinθ = ${f2(M3.d*Math.sin(th)/(lam*1e-3),2)}λ · I/I₀ = ${f2(I,3)}${M3.white?' (at 550 nm)':''}`;ch3()});
+S3b.c.addEventListener('pointerleave',()=>{M3.hy=null;ch3()});
+M3.tick=()=>{if(M3.dirty){M3.dirty=false;drawStrip();drawG3();readM3()}};
+
+/* =====================================================================
+   4. VIRTUAL EXPERIMENT: λ FROM s AGAINST D
+   ===================================================================== */
+const LAS={hene:632.8,green:532,violet:405};
+const M4={laser:'hene',lam:632.8,shown:true,useed:3,seed:11,d:.25,dd:.005,Dmin:1,Dmax:3,pts:6,n:10,sig:.8,dD:.005,off:0,dirty:true,rows:[],csv:''};
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss=r=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*r())};
+function setLaser(id,fresh){M4.laser=id;if(id==='unknown'){if(fresh)M4.useed++;M4.lam=Math.round((440+260*rng(M4.useed*9973)())*10)/10;M4.shown=false}else{M4.lam=LAS[id];M4.shown=true}
+ $('#m4reveal').hidden=$('#m4new').hidden=id!=='unknown';M4.dirty=true}
+function gen4(){const r=rng(M4.seed),rows=[];for(let i=0;i<M4.pts;i++){const D=M4.Dmin+(M4.Dmax-M4.Dmin)*i/(M4.pts-1),Dt=D+M4.off/100,ns=M4.n*M4.lam*1e-9*Dt/(M4.d*1e-3)*1e3;
+  const tr=[0,1,2].map(()=>Math.round(ns+gauss(r)*M4.sig)),mean=(tr[0]+tr[1]+tr[2])/3,half=(Math.max(...tr)-Math.min(...tr))/2,dns=Math.max(half,1);
+  rows.push({D,tr,mean,s:mean/M4.n,ds:dns/M4.n})}return rows}
+function fit4(rows){const n=rows.length,mx=rows.reduce((a,r)=>a+r.D,0)/n,my=rows.reduce((a,r)=>a+r.s,0)/n;let sxx=0,sxy=0,syy=0;
+ for(const r of rows){sxx+=(r.D-mx)**2;sxy+=(r.D-mx)*(r.s-my);syy+=(r.s-my)**2}
+ const m=sxy/sxx,c=my-m*mx,R2=syy>0?sxy*sxy/(sxx*syy):1,f=rows[0],l=rows[n-1],dx=M4.dD;
+ const mmax=((l.s+l.ds)-(f.s-f.ds))/((l.D-dx)-(f.D+dx)),mmin=((l.s-l.ds)-(f.s+f.ds))/((l.D+dx)-(f.D-dx));
+ const cmax=(f.s+f.ds)-mmin*(f.D-dx),cmin=(f.s-f.ds)-mmax*(f.D+dx);
+ return {m,c,R2,mmax,mmin,dm:(mmax-mmin)/2,dc:(cmax-cmin)/2}}
+function pm(v,u){if(!(u>0))return [f2(v,1),'0'];const p=Math.floor(Math.log10(u)),q=10**p,dec=Math.max(0,-p);return [(Math.round(v/q)*q).toFixed(dec),(Math.round(u/q)*q).toFixed(dec)]}
+const S4=surface('#f4',()=>M4.dirty=true);
+function drawM4(rows,F4){const s=S4,{ctx,W,H}=s;if(!W)return;ctx.clearRect(0,0,W,H);
+ const xmax=M4.Dmax*1.08,ymax=Math.max(...rows.map(r=>r.s+r.ds))*1.15;
+ const F=frame(s,[16,16,30,52],[0,xmax],[0,ymax],'D / m','s / mm',8,5);
+ ctx.save();ctx.beginPath();ctx.rect(F.L,F.T,F.R-F.L,F.B-F.T);ctx.clip();
+ const ln=(m,c)=>{ctx.beginPath();ctx.moveTo(F.X(0),F.Y(c));ctx.lineTo(F.X(xmax),F.Y(c+m*xmax));ctx.stroke()};
+ const f=rows[0],dx=M4.dD;ctx.setLineDash([6,5]);ctx.strokeStyle=C.mute;ctx.lineWidth=1.25;
+ ln(F4.mmax,(f.s-f.ds)-F4.mmax*(f.D+dx));ln(F4.mmin,(f.s+f.ds)-F4.mmin*(f.D-dx));ctx.setLineDash([]);
+ ctx.strokeStyle=C.acc;ctx.lineWidth=2.25;ln(F4.m,F4.c);
+ ctx.strokeStyle=C.ink;ctx.lineWidth=1.25;for(const r of rows){const x=F.X(r.D),y=F.Y(r.s),y0=F.Y(r.s-r.ds),y1=F.Y(r.s+r.ds),x0=F.X(r.D-dx),x1=F.X(r.D+dx);
+  ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x,y1);ctx.moveTo(x-4,y0);ctx.lineTo(x+4,y0);ctx.moveTo(x-4,y1);ctx.lineTo(x+4,y1);ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke()}
+ ctx.fillStyle=C.ink;for(const r of rows){ctx.beginPath();ctx.arc(F.X(r.D),F.Y(r.s),3.5,0,TAU);ctx.fill()}
+ ctx.restore();ctx.font=BOLD;ctx.textAlign='right';ctx.textBaseline='bottom';
+ halo(ctx,`best fit: s = ${f2(F4.m,3)} D ${F4.c<0?'−':'+'} ${f2(Math.abs(F4.c),3)}`,F.R-8,F.B-26,C.acc);ctx.font=FONT;halo(ctx,'dashed: max and min gradient',F.R-8,F.B-44,C.mute)}
+function run4(){if(M4.Dmax<M4.Dmin+.3){M4.Dmax=M4.Dmin+.3;K4.Dmax.sync()}
+ const rows=gen4(),F4=fit4(rows);M4.rows=rows;drawM4(rows,F4);
+ const lam=F4.m*M4.d*1e3,dl=lam*(Math.abs(F4.dm/F4.m)+M4.dd/M4.d),[lv,lu]=pm(lam,dl),pct=dl/lam*100,err=Math.abs(lam-M4.lam)/M4.lam*100,ok=Math.abs(lam-M4.lam)<=dl;
+ $('#m4lam').textContent=`${lv} ± ${lu} nm`;
+ $('#m4ver').textContent=M4.shown?`${f2(err,1)} % from the accepted ${f2(M4.lam,1)} nm, ${ok?'within':'outside'} the ${f2(pct,1)} % uncertainty.`:`${f2(pct,1)} % uncertainty. True λ hidden until you reveal it.`;
+ const [mv,mu]=pm(F4.m,F4.dm),[cv,cu]=pm(F4.c,F4.dc);
+ readout('#m4read',[['Gradient λ/d',`${mv} ± ${mu} mm m⁻¹`],['Intercept',`${cv} ± ${cu} mm`],['Intercept check',Math.abs(F4.c)<=F4.dc?'Consistent with zero':'Non-zero: systematic error?'],['R²',f2(F4.R2,5)],['% uncertainty: gradient',`${f2(Math.abs(F4.dm/F4.m)*100,1)} %`],['% uncertainty: d',`${f2(M4.dd/M4.d*100,1)} %`]]);
+ $('#m4hD').textContent=`±${f2(M4.dD,3)}`;$('#m4hn').innerHTML=`${M4.n}s readings / mm<br>±1, three trials`;
+ $('#m4tb').innerHTML=rows.map(r=>`<tr><td>${f2(r.D,3)}</td><td>${r.tr.join(', ')}</td><td>${f2(r.mean,1)}</td><td>${f2(r.s,3)}</td><td>${f2(r.ds,3)}</td></tr>`).join('');
+ M4.csv=[`D/m,uncertainty D/m,${M4.n}s trial 1/mm,trial 2/mm,trial 3/mm,mean/mm,s/mm,uncertainty s/mm`,...rows.map(r=>[r.D.toFixed(3),M4.dD,...r.tr,r.mean.toFixed(1),r.s.toFixed(4),r.ds.toFixed(4)].join(',')),'',`slit spacing d/mm,${M4.d}`,`uncertainty d/mm,${M4.dd}`,`gradient/mm per m,${F4.m.toFixed(5)}`,`gradient uncertainty,${F4.dm.toFixed(5)}`,`wavelength/nm,${lam.toFixed(2)}`,`wavelength uncertainty/nm,${dl.toFixed(2)}`,'source,simulated data (Wave superposition lab)'].join('\n');
+ $('#m4csv').value=M4.csv}
+const ch4=()=>{M4.dirty=true};
+const K4={d:ctl('m4d',()=>M4.d,v=>{M4.d=v;ch4()},v=>`${f2(v,3)} mm`),dd:ctl('m4dd',()=>M4.dd,v=>{M4.dd=v;ch4()},v=>`±${f2(v,3)} mm`),
+ Dmin:ctl('m4Dmin',()=>M4.Dmin,v=>{M4.Dmin=v;ch4()},v=>`${f2(v)} m`),Dmax:ctl('m4Dmax',()=>M4.Dmax,v=>{M4.Dmax=v;ch4()},v=>`${f2(v)} m`),
+ pts:ctl('m4pts',()=>M4.pts,v=>{M4.pts=v;ch4()},v=>String(v)),dD:ctl('m4dD',()=>M4.dD,v=>{M4.dD=v;ch4()},v=>`±${f2(v,3)} m`),
+ n:ctl('m4n',()=>M4.n,v=>{M4.n=v;ch4()},v=>String(v)),sig:ctl('m4sig',()=>M4.sig,v=>{M4.sig=v;ch4()},v=>`${f2(v,1)} mm`),
+ off:ctl('m4off',()=>M4.off,v=>{M4.off=v;ch4()},v=>`${v>0?'+':''}${f2(v,1)} cm`)};
+wseg('m4laser',()=>M4.laser,v=>setLaser(v,true));
+$('#m4reveal').addEventListener('click',()=>{M4.shown=true;ch4()});
+$('#m4new').addEventListener('click',()=>{setLaser('unknown',true)});
+$('#m4run').addEventListener('click',()=>{M4.seed=(M4.seed*48271+1)%2147483647;ch4()});
+$('#m4copy').addEventListener('click',()=>{const st=$('#m4st');const fail=()=>{st.textContent='Copying is blocked here: select the CSV text below instead.';$('#m4det').open=true;$('#m4csv').select()};
+ try{navigator.clipboard.writeText(M4.csv).then(()=>{st.textContent='Copied. Paste into Excel, Sheets or Logger Pro.'},fail)}catch(_){fail()}});
+setLaser('hene',false);
+M4.tick=()=>{if(M4.dirty){M4.dirty=false;run4()}};
+
+/* ---------- tabs, theme, loop ---------- */
+const MOD={'superposition':M1,'ripple-tank':M2,'double-slit':M3,'experiment':M4};
+let active='superposition';
+function show(id){if(!MOD[id])id='superposition';active=id;$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));for(const k in MOD)$('#p-'+k).hidden=k!==id;MOD[id].dirty=true}
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>{if(location.hash.slice(1)===b.dataset.tab)show(b.dataset.tab);else location.hash=b.dataset.tab}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+function readC(){for(const k of KEYS){cprobe.style.color=`var(--${k})`;C[k]=getComputedStyle(cprobe).color}for(const k in MOD)MOD[k].dirty=true}
+readC();
+const mo=new MutationObserver(readC);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readC);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(readC);
+applyLock();readM1();readM2();
+show(location.hash.slice(1));
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{MOD[active].tick(dt)}catch(e){console.error(e)}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+
+</body></html>
